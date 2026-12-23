@@ -1,6 +1,7 @@
 package edu.cmu.cs214.availability;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import net.jqwik.api.Arbitraries;
@@ -34,6 +35,25 @@ class AvailabilityProperties {
     }
 
     // --- Milestone 1: add your stronger property here ---
+
+    /**
+     * The business day is partitioned: every minute of [dayStart, dayEnd) is
+     * either covered by a booking or reported as free -- never both, never neither.
+     */
+    @Property
+    void freeSlotsInterleaveBookings(@ForAll("scenarios") Scenario s) {
+        List<TimeInterval> free = calc.freeSlots(s.dayStart(), s.dayEnd(), s.bookings());
+        for (int minute = s.dayStart(); minute < s.dayEnd(); minute++) {
+            int m = minute;
+            boolean coveredByBooking = s.bookings().stream()
+                .anyMatch(b -> b.start() <= m && m < b.end());
+            boolean reportedFree = free.stream()
+                .anyMatch(f -> f.start() <= m && m < f.end());
+            assertTrue(coveredByBooking ^ reportedFree,
+                () -> "minute " + m + " of " + s + ": booked=" + coveredByBooking
+                    + ", reported free=" + reportedFree);
+        }
+    }
 
     /** Generates a business day plus a list of bookings (possibly unsorted, overlapping, or outside hours). */
     @Provide
