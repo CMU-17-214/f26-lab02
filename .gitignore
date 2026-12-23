@@ -2,6 +2,10 @@ target/
 *.class
 .jqwik-database
 
+# macOS AppleDouble files created on external drives
+._*
+.DS_Store
+
 # IDEs
 .idea/
 *.iml
