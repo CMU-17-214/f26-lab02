@@ -43,7 +43,7 @@ class AvailabilityProperties {
     @Property
     void freeSlotsInterleaveBookings(@ForAll("scenarios") Scenario s) {
         List<TimeInterval> free = calc.freeSlots(s.dayStart(), s.dayEnd(), s.bookings());
-        for (int minute = s.dayStart(); minute < s.da。≤yEnd(); minute++) {
+        for (int minute = s.dayStart(); minute < s.dayEnd(); minute++) {
             int m = minute;
             boolean coveredByBooking = s.bookings().stream()
                 .anyMatch(b -> b.start() <= m && m < b.end());
