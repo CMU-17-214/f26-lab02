@@ -25,6 +25,10 @@ public class AvailabilityCalculator {
                 clipped.add(new TimeInterval(s, e));
             }
         }
+        if(clipped.size() == 0) {
+            return new ArrayList<TimeInterval>(List.of(new TimeInterval(dayStart, dayEnd)));
+        }
+
         clipped.sort(Comparator.comparingInt(TimeInterval::start));
 
         List<TimeInterval> free = new ArrayList<>();
@@ -35,6 +39,11 @@ public class AvailabilityCalculator {
             }
             cursor = Math.max(cursor, b.end());
         }
+
+        if(cursor < dayEnd) {
+            free.add(new TimeInterval(cursor, dayEnd));
+        }
+
         return free;
     }
 }
